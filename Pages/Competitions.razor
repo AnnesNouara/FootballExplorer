@@ -1,0 +1,71 @@
+
+@page "/competitions"
+@using System.Text.Json
+@using System.Net.Http.Json
+@inject HttpClient Http
+
+<PageTitle>Competitions</PageTitle>
+
+<h1>Football Competitions</h1>
+
+<p>Explore available football leagues and competitions.</p>
+
+@if (isLoading)
+{
+    <p>Loading competitions...</p>
+}
+else if (!string.IsNullOrEmpty(errorMessage))
+{
+    <p>@errorMessage</p>
+}
+else if (competitionList.ValueKind == JsonValueKind.Array)
+{
+    @foreach (var competition in competitionList.EnumerateArray())
+    {
+        <div class="competition-item">
+            <h3>@competition.GetProperty("name").GetString()</h3>
+            <p>
+                Country: @competition.GetProperty("area").GetProperty("name").GetString()
+            </p>
+            <p>
+                Code: @competition.GetProperty("code").GetString()
+            </p>
+        </div>
+    }
+}
+
+@code {
+    private JsonElement competitionList;
+    private bool isLoading = true;
+    private string errorMessage = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var result = await Http.GetFromJsonAsync<JsonElement>(
+                "api/football/competitions");
+
+            if (result.TryGetProperty("competitions", out var competitions))
+            {
+                competitionList = competitions;
+            }
+            else
+            {
+                errorMessage = "No competitions were found.";
+            }
+        }
+        catch (HttpRequestException)
+        {
+            errorMessage = "Unable to load competitions. Please try again later.";
+        }
+        catch (Exception)
+        {
+            errorMessage = "Something went wrong while loading competitions.";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+}

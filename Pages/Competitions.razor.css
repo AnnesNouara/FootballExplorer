@@ -1,0 +1,22 @@
+
+h1 {
+    color: #2563eb;
+    margin-bottom: 10px;
+}
+
+.competition-item {
+    background-color: #f0f7ff;
+    border: 1px solid #bfdbfe;
+    border-left: 4px solid #2563eb;
+    border-radius: 5px;
+    padding: 15px;
+    margin-bottom: 15px;
+}
+
+.competition-item h3 {
+    color: #1e40af;
+}
+
+.competition-item p {
+    margin-bottom: 5px;
+}
