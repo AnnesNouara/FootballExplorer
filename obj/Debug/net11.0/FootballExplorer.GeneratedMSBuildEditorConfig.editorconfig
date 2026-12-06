@@ -64,3 +64,7 @@ build_metadata.AdditionalFiles.CssScope = b-yy52vdnbgw
 [/Users/annesnouara/FootballExplorer/Pages/Home.razor]
 build_metadata.AdditionalFiles.TargetPath = UGFnZXMvSG9tZS5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = b-e8wmtkcjuk
+
+[/Users/annesnouara/FootballExplorer/Pages/Teams.razor]
+build_metadata.AdditionalFiles.TargetPath = UGFnZXMvVGVhbXMucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = b-sk1hxttg5a

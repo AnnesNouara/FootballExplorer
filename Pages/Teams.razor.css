@@ -1,0 +1,36 @@
+
+h1 {
+    color: #2563eb;
+    margin-bottom: 10px;
+}
+
+select {
+    padding: 8px;
+    min-width: 220px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+
+.team-item {
+    background-color: #f0f7ff;
+    border: 1px solid #bfdbfe;
+    border-left: 4px solid #2563eb;
+    border-radius: 5px;
+    padding: 15px;
+    margin-top: 15px;
+}
+
+.team-item img {
+    width: 45px;
+    height: 45px;
+    object-fit: contain;
+}
+
+.team-item h3 {
+    color: #1e40af;
+    margin-top: 8px;
+}
+
+.team-item p {
+    margin-bottom: 5px;
+}

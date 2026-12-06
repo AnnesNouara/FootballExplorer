@@ -33,5 +33,28 @@ public class FootballController : ControllerBase
                 details = ex.Message
             });
         }
+    
     }
+
+
+[HttpGet("competitions/{competitionId}/teams")]
+public async Task<IActionResult> GetTeams(int competitionId)
+{
+    try
+    {
+        var teams = await _footballApiService.GetAsync(
+            $"competitions/{competitionId}/teams");
+
+        return Ok(teams);
+    }
+    catch (HttpRequestException ex)
+    {
+        return StatusCode(502, new
+        {
+            message = "Unable to retrieve teams.",
+            details = ex.Message
+        });
+    }
+}
+
 }

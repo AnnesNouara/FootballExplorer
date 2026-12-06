@@ -1,0 +1,147 @@
+
+@page "/teams"
+@using System.Text.Json
+@using System.Net.Http.Json
+@inject HttpClient Http
+
+<PageTitle>Teams</PageTitle>
+
+<h1>Football Teams</h1>
+
+<p>Select a competition to view its teams.</p>
+
+@if (isLoadingCompetitions)
+{
+    <p>Loading competitions...</p>
+}
+else if (!string.IsNullOrEmpty(errorMessage))
+{
+    <p>@errorMessage</p>
+}
+else
+{
+    <select @bind="selectedCompetitionId">
+        <option value="">Select a competition</option>
+
+        @foreach (var competition in competitionList.EnumerateArray())
+        {
+            <option value="@competition.GetProperty("id").GetInt32()">
+                @competition.GetProperty("name").GetString()
+            </option>
+        }
+    </select>
+
+    <button class="btn btn-primary ms-2"
+            @onclick="LoadTeams"
+            disabled="@string.IsNullOrEmpty(selectedCompetitionId)">
+        View Teams
+    </button>
+}
+
+@if (isLoadingTeams)
+{
+    <p>Loading teams...</p>
+}
+
+@if (!string.IsNullOrEmpty(teamError))
+{
+    <p>@teamError</p>
+}
+
+@if (teamsList.ValueKind == JsonValueKind.Array)
+{
+    <h2>Teams</h2>
+
+    @foreach (var team in teamsList.EnumerateArray())
+    {
+        <div class="team-item">
+
+            @if (team.TryGetProperty("crest", out var crest)
+                && crest.ValueKind == JsonValueKind.String
+                && !string.IsNullOrEmpty(crest.GetString()))
+            {
+                <img src="@crest.GetString()" alt="Team crest" />
+            }
+
+            <h3>@team.GetProperty("name").GetString()</h3>
+
+            <p>
+                Country: @team.GetProperty("area").GetProperty("name").GetString()
+            </p>
+
+            <p>
+                Stadium: @team.GetProperty("venue").GetString()
+            </p>
+
+        </div>
+    }
+}
+
+@code {
+    private JsonElement competitionList;
+    private JsonElement teamsList;
+
+    private string selectedCompetitionId = "";
+
+    private bool isLoadingCompetitions = true;
+    private bool isLoadingTeams = false;
+
+    private string errorMessage = "";
+    private string teamError = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var result = await Http.GetFromJsonAsync<JsonElement>(
+                "api/football/competitions");
+
+            if (result.TryGetProperty("competitions", out var competitions))
+            {
+                competitionList = competitions;
+            }
+            else
+            {
+                errorMessage = "No competitions found.";
+            }
+        }
+        catch (Exception)
+        {
+            errorMessage = "Unable to load competitions.";
+        }
+        finally
+        {
+            isLoadingCompetitions = false;
+        }
+    }
+
+    private async Task LoadTeams()
+    {
+        teamsList = default;
+        teamError = "";
+        isLoadingTeams = true;
+
+        try
+        {
+            var result = await Http.GetFromJsonAsync<JsonElement>(
+                $"api/football/competitions/{selectedCompetitionId}/teams");
+
+            if (result.TryGetProperty("teams", out var teams))
+            {
+                teamsList = teams;
+            }
+            else
+            {
+                teamError = "No teams found for this competition.";
+            }
+        }
+        catch (Exception)
+        {
+            teamError = "Unable to load teams.";
+        }
+        finally
+        {
+            isLoadingTeams = false;
+        }
+    }
+}

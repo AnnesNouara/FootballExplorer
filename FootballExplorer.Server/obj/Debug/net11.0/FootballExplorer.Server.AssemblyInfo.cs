@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("FootballExplorer.Server")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+ff86c11ed98b1a66cc7da4a5eba956731ddedeaa")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+c240de632f2146964d73b5d591cbe3ff98dfacb9")]
 [assembly: System.Reflection.AssemblyProductAttribute("FootballExplorer.Server")]
 [assembly: System.Reflection.AssemblyTitleAttribute("FootballExplorer.Server")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

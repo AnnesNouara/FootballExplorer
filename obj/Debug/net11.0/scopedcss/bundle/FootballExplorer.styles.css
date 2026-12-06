@@ -187,3 +187,40 @@ h1[b-yy52vdnbgw] {
 .home-section a:hover[b-e8wmtkcjuk] {
     text-decoration: underline;
 }
+/* /Pages/Teams.razor.rz.scp.css */
+
+h1[b-sk1hxttg5a] {
+    color: #2563eb;
+    margin-bottom: 10px;
+}
+
+select[b-sk1hxttg5a] {
+    padding: 8px;
+    min-width: 220px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+
+.team-item[b-sk1hxttg5a] {
+    background-color: #f0f7ff;
+    border: 1px solid #bfdbfe;
+    border-left: 4px solid #2563eb;
+    border-radius: 5px;
+    padding: 15px;
+    margin-top: 15px;
+}
+
+.team-item img[b-sk1hxttg5a] {
+    width: 45px;
+    height: 45px;
+    object-fit: contain;
+}
+
+.team-item h3[b-sk1hxttg5a] {
+    color: #1e40af;
+    margin-top: 8px;
+}
+
+.team-item p[b-sk1hxttg5a] {
+    margin-bottom: 5px;
+}
