@@ -1,0 +1,14 @@
+# Build files
+bin/
+obj/
+
+# Playwright downloaded browsers
+.playwright/
+
+# User-specific files
+*.user
+*.suo
+
+# IDE files
+.vscode/
+.idea/git

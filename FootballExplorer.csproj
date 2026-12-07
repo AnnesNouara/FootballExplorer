@@ -15,6 +15,7 @@
 
   <ItemGroup>
     <Compile Remove="FootballExplorer.Server/**/*.cs" />
+    <Compile Remove="FootballExplorer.Tests/**/*.cs" />
 </ItemGroup>
 
 </Project>
