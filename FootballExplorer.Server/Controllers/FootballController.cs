@@ -79,4 +79,26 @@ public async Task<IActionResult> GetMatches(int competitionId)
 }
 
 
+[HttpGet("competitions/{competitionId}/standings")]
+public async Task<IActionResult> GetStandings(int competitionId)
+{
+    try
+    {
+        var standings = await _footballApiService.GetAsync(
+            $"competitions/{competitionId}/standings");
+
+        return Ok(standings);
+    }
+    catch (HttpRequestException ex)
+    {
+        return StatusCode(502, new
+        {
+            message = "Unable to retrieve league standings.",
+            details = ex.Message
+        });
+    }
+}
+
+
+
 }
