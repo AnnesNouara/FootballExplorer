@@ -1,15 +1,24 @@
+
 using FootballExplorer.Server.Services;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllers();
 
-policy.WithOrigins(
-        "http://localhost:5267",
-        "https://footballexplorer-wgze.netlify.app"
-    )
-    .AllowAnyHeader()
-    .AllowAnyMethod();
+// Configure CORS for local and deployed frontend.
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("BlazorFrontend", policy =>
+    {
+        policy.WithOrigins(
+            "http://localhost:5267",
+            "https://footballexplorer-wgze.netlify.app"
+        )
+        .AllowAnyHeader()
+        .AllowAnyMethod();
+    });
+});
 
 builder.Services.AddScoped<FootballApiService>();
 
@@ -41,8 +50,6 @@ if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
-
-app.UseHttpsRedirection();
 
 app.UseCors("BlazorFrontend");
 
