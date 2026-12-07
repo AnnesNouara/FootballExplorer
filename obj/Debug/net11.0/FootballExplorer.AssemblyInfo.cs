@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("FootballExplorer")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+c240de632f2146964d73b5d591cbe3ff98dfacb9")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+a6de508f3ee2b9c024dc1aca5aa474ff57878fe1")]
 [assembly: System.Reflection.AssemblyProductAttribute("FootballExplorer")]
 [assembly: System.Reflection.AssemblyTitleAttribute("FootballExplorer")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

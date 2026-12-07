@@ -1,0 +1,182 @@
+
+@page "/fixtures"
+@using System.Text.Json
+@using System.Net.Http.Json
+@inject HttpClient Http
+
+<PageTitle>Fixtures & Results</PageTitle>
+
+<h1>Fixtures & Results</h1>
+
+<p>View upcoming matches and previous results.</p>
+
+@if (isLoadingCompetitions)
+{
+    <p>Loading competitions...</p>
+}
+else if (!string.IsNullOrEmpty(errorMessage))
+{
+    <p>@errorMessage</p>
+}
+else
+{
+    <div class="selection-section">
+        <select @bind="selectedCompetitionId">
+            <option value="">Select a competition</option>
+
+            @foreach (var competition in competitionList.EnumerateArray())
+            {
+                <option value="@competition.GetProperty("id").GetInt32()">
+                    @competition.GetProperty("name").GetString()
+                </option>
+            }
+        </select>
+
+        <button class="btn btn-primary ms-2"
+                @onclick="LoadMatches"
+                disabled="@string.IsNullOrEmpty(selectedCompetitionId)">
+            View Matches
+        </button>
+    </div>
+}
+
+@if (isLoadingMatches)
+{
+    <p>Loading matches...</p>
+}
+
+@if (!string.IsNullOrEmpty(matchError))
+{
+    <p>@matchError</p>
+}
+
+@if (matchesList.ValueKind == JsonValueKind.Array)
+{
+    <h2>Matches</h2>
+
+    <div class="filter-buttons">
+        <button class="btn btn-outline-primary"
+                @onclick='() => selectedFilter = "ALL"'>
+            All
+        </button>
+
+        <button class="btn btn-outline-primary"
+                @onclick='() => selectedFilter = "SCHEDULED"'>
+            Upcoming
+        </button>
+
+        <button class="btn btn-outline-primary"
+                @onclick='() => selectedFilter = "FINISHED"'>
+            Finished
+        </button>
+    </div>
+
+    @foreach (var match in matchesList.EnumerateArray())
+    {
+        var status = match.GetProperty("status").GetString();
+
+        @if (selectedFilter == "ALL" || selectedFilter == status)
+        {
+            <div class="match-item">
+
+                <p class="match-date">
+                    @DateTime.Parse(
+                        match.GetProperty("utcDate").GetString()!
+                    ).ToLocalTime().ToString("dd/MM/yyyy HH:mm")
+                </p>
+
+                <h3>
+                    @match.GetProperty("homeTeam").GetProperty("name").GetString()
+                    vs
+                    @match.GetProperty("awayTeam").GetProperty("name").GetString()
+                </h3>
+
+                @if (status == "FINISHED")
+                {
+                    <p class="match-score">
+                        Score:
+                        @match.GetProperty("score").GetProperty("fullTime").GetProperty("home").ToString()
+                        -
+                        @match.GetProperty("score").GetProperty("fullTime").GetProperty("away").ToString()
+                    </p>
+                }
+                else
+                {
+                    <p>Status: @status</p>
+                }
+
+            </div>
+        }
+    }
+}
+
+@code {
+    private JsonElement competitionList;
+    private JsonElement matchesList;
+
+    private string selectedCompetitionId = "";
+    private string selectedFilter = "ALL";
+
+    private bool isLoadingCompetitions = true;
+    private bool isLoadingMatches = false;
+
+    private string errorMessage = "";
+    private string matchError = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var result = await Http.GetFromJsonAsync<JsonElement>(
+                "api/football/competitions");
+
+            if (result.TryGetProperty("competitions", out var competitions))
+            {
+                competitionList = competitions;
+            }
+            else
+            {
+                errorMessage = "No competitions found.";
+            }
+        }
+        catch (Exception)
+        {
+            errorMessage = "Unable to load competitions.";
+        }
+        finally
+        {
+            isLoadingCompetitions = false;
+        }
+    }
+
+    private async Task LoadMatches()
+    {
+        matchesList = default;
+        matchError = "";
+        selectedFilter = "ALL";
+        isLoadingMatches = true;
+
+        try
+        {
+            var result = await Http.GetFromJsonAsync<JsonElement>(
+                $"api/football/competitions/{selectedCompetitionId}/matches");
+
+            if (result.TryGetProperty("matches", out var matches))
+            {
+                matchesList = matches;
+            }
+            else
+            {
+                matchError = "No matches found.";
+            }
+        }
+        catch (Exception)
+        {
+            matchError = "Unable to load matches.";
+        }
+        finally
+        {
+            isLoadingMatches = false;
+        }
+    }
+}

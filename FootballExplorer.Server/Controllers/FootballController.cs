@@ -57,4 +57,26 @@ public async Task<IActionResult> GetTeams(int competitionId)
     }
 }
 
+
+[HttpGet("competitions/{competitionId}/matches")]
+public async Task<IActionResult> GetMatches(int competitionId)
+{
+    try
+    {
+        var matches = await _footballApiService.GetAsync(
+            $"competitions/{competitionId}/matches");
+
+        return Ok(matches);
+    }
+    catch (HttpRequestException ex)
+    {
+        return StatusCode(502, new
+        {
+            message = "Unable to retrieve matches.",
+            details = ex.Message
+        });
+    }
+}
+
+
 }

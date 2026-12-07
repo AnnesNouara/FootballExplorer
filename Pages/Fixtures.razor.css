@@ -1,0 +1,52 @@
+
+h1 {
+    color: #2563eb;
+    margin-bottom: 10px;
+}
+
+.selection-section {
+    margin-top: 20px;
+    margin-bottom: 20px;
+}
+
+.selection-section select {
+    padding: 8px;
+    min-width: 250px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+
+.filter-buttons {
+    margin-top: 20px;
+    margin-bottom: 15px;
+}
+
+.filter-buttons button {
+    margin-right: 8px;
+}
+
+.match-item {
+    background-color: #f0f7ff;
+    border: 1px solid #bfdbfe;
+    border-left: 4px solid #2563eb;
+    border-radius: 5px;
+    padding: 15px;
+    margin-bottom: 15px;
+}
+
+.match-item h3 {
+    color: #1e40af;
+    margin-bottom: 10px;
+}
+
+.match-item p {
+    margin-bottom: 8px;
+}
+
+.match-date {
+    color: #64748b;
+}
+
+.match-score {
+    font-weight: bold;
+}
