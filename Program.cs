@@ -8,7 +8,7 @@ builder.RootComponents.Add<HeadOutlet>("head::after");
 
 builder.Services.AddScoped(sp => new HttpClient
 {
-    BaseAddress = new Uri("http://localhost:5111/")
+    BaseAddress = new Uri("https://footballexplorer-api.onrender.com/")
 });
 
 await builder.Build().RunAsync();
