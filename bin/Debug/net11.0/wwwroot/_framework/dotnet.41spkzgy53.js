@@ -5,7 +5,7 @@ const e=()=>(async()=>{try{return new WebAssembly.Module(Uint8Array.from(atob("A
   "mainAssemblyName": "FootballExplorer",
   "applicationEnvironment": "Development",
   "resources": {
-    "hash": "sha256-y2JgC0aHp1MNet4genka6aIr6t7pzuDdzBO7csOAhrM=",
+    "hash": "sha256-ep4n/hMbCjXucIVxgfSMXpG0oghTmErQPcUaLa+WJdY=",
     "jsModuleNative": [
       {
         "name": "dotnet.native.gyn70opcq7.js"
@@ -1468,18 +1468,18 @@ const e=()=>(async()=>{try{return new WebAssembly.Module(Uint8Array.from(atob("A
         "cache": "force-cache"
       },
       {
-        "payloadSize": 41552,
+        "payloadSize": 42576,
         "virtualPath": "FootballExplorer.wasm",
-        "name": "FootballExplorer.dzkbnyqana.wasm",
-        "hash": "sha256-+Z0kxTFL2UZkYfZmTP9WOLsh3heigZBTgsA2iay/UjE=",
+        "name": "FootballExplorer.wqs3lvygln.wasm",
+        "hash": "sha256-uBqEpwwfnIe/5DHzcLJtlwU5takfA7a9Ka9fHuYee1Q=",
         "cache": "force-cache"
       }
     ],
     "pdb": [
       {
         "virtualPath": "FootballExplorer.pdb",
-        "name": "FootballExplorer.bq6eojm2fu.pdb",
-        "hash": "sha256-kz2KXL2A0nRJZ3Cm+LVCP0ZitEbrxoZDxBRXBLBQ8gA=",
+        "name": "FootballExplorer.r1plkzzkrv.pdb",
+        "hash": "sha256-8V0oh7j6jhPo3ng/FiovfXUI2+pu/tFadkc10lsSNik=",
         "cache": "force-cache"
       }
     ],

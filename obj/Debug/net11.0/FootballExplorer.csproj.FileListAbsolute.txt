@@ -751,9 +751,9 @@
 /Users/annesnouara/FootballExplorer/obj/Debug/net11.0/scopedcss/Pages/Fixtures.razor.rz.scp.css
 /Users/annesnouara/FootballExplorer/obj/Debug/net11.0/compressed/oztwbgx4qa-{0}-0m3i3emntu-0m3i3emntu.gz
 /Users/annesnouara/FootballExplorer/obj/Debug/net11.0/compressed/8bawfcxh5k-{0}-0m3i3emntu-0m3i3emntu.gz
-/Users/annesnouara/FootballExplorer/bin/Debug/net11.0/wwwroot/_framework/dotnet.h2fr2364da.js
-/Users/annesnouara/FootballExplorer/bin/Debug/net11.0/wwwroot/_framework/dotnet.h2fr2364da.js.gz
-/Users/annesnouara/FootballExplorer/obj/Debug/net11.0/compressed/89fvptx2oj-{0}-dzkbnyqana-dzkbnyqana.gz
-/Users/annesnouara/FootballExplorer/obj/Debug/net11.0/compressed/vngusnf8gn-{0}-bq6eojm2fu-bq6eojm2fu.gz
-/Users/annesnouara/FootballExplorer/obj/Debug/net11.0/compressed/sxug5tncrs-{0}-h2fr2364da-h2fr2364da.gz
-/Users/annesnouara/FootballExplorer/obj/Debug/net11.0/compressed/lgo5hed8xw-{0}-to0ati5278-to0ati5278.gz
+/Users/annesnouara/FootballExplorer/bin/Debug/net11.0/wwwroot/_framework/dotnet.41spkzgy53.js
+/Users/annesnouara/FootballExplorer/bin/Debug/net11.0/wwwroot/_framework/dotnet.41spkzgy53.js.gz
+/Users/annesnouara/FootballExplorer/obj/Debug/net11.0/compressed/89fvptx2oj-{0}-wqs3lvygln-wqs3lvygln.gz
+/Users/annesnouara/FootballExplorer/obj/Debug/net11.0/compressed/vngusnf8gn-{0}-r1plkzzkrv-r1plkzzkrv.gz
+/Users/annesnouara/FootballExplorer/obj/Debug/net11.0/compressed/sxug5tncrs-{0}-41spkzgy53-41spkzgy53.gz
+/Users/annesnouara/FootballExplorer/obj/Debug/net11.0/compressed/lgo5hed8xw-{0}-wnxicx13q4-wnxicx13q4.gz

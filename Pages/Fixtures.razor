@@ -2,6 +2,7 @@
 @page "/fixtures"
 @using System.Text.Json
 @using System.Net.Http.Json
+@using System.Linq
 @inject HttpClient Http
 
 <PageTitle>Fixtures & Results</PageTitle>
@@ -16,7 +17,7 @@
 }
 else if (!string.IsNullOrEmpty(errorMessage))
 {
-    <p>@errorMessage</p>
+    <p class="text-danger">@errorMessage</p>
 }
 else
 {
@@ -47,7 +48,7 @@ else
 
 @if (!string.IsNullOrEmpty(matchError))
 {
-    <p>@matchError</p>
+    <p class="text-danger">@matchError</p>
 }
 
 @if (matchesList.ValueKind == JsonValueKind.Array)
@@ -71,12 +72,16 @@ else
         </button>
     </div>
 
-    @foreach (var match in matchesList.EnumerateArray())
+    @if (!VisibleMatches.Any())
     {
-        var status = match.GetProperty("status").GetString();
-
-        @if (selectedFilter == "ALL" || selectedFilter == status)
+        <p>No matches found for this filter.</p>
+    }
+    else
+    {
+        @foreach (var match in VisibleMatches)
         {
+            var status = match.GetProperty("status").GetString();
+
             <div class="match-item">
 
                 <p class="match-date">
@@ -123,6 +128,11 @@ else
     private string errorMessage = "";
     private string matchError = "";
 
+    private IEnumerable<JsonElement> VisibleMatches =>
+        matchesList.EnumerateArray().Where(match =>
+            selectedFilter == "ALL" ||
+            match.GetProperty("status").GetString() == selectedFilter);
+
     protected override async Task OnInitializedAsync()
     {
         try
@@ -130,7 +140,9 @@ else
             var result = await Http.GetFromJsonAsync<JsonElement>(
                 "api/football/competitions");
 
-            if (result.TryGetProperty("competitions", out var competitions))
+            if (result.TryGetProperty("competitions", out var competitions)
+                && competitions.ValueKind == JsonValueKind.Array
+                && competitions.GetArrayLength() > 0)
             {
                 competitionList = competitions;
             }
@@ -139,9 +151,13 @@ else
                 errorMessage = "No competitions found.";
             }
         }
-        catch (Exception)
+        catch (HttpRequestException)
         {
-            errorMessage = "Unable to load competitions.";
+            errorMessage = "Unable to connect to the server. Please try again.";
+        }
+        catch (JsonException)
+        {
+            errorMessage = "The server returned an invalid response.";
         }
         finally
         {
@@ -151,6 +167,12 @@ else
 
     private async Task LoadMatches()
     {
+        if (string.IsNullOrEmpty(selectedCompetitionId))
+        {
+            matchError = "Please select a competition first.";
+            return;
+        }
+
         matchesList = default;
         matchError = "";
         selectedFilter = "ALL";
@@ -161,18 +183,24 @@ else
             var result = await Http.GetFromJsonAsync<JsonElement>(
                 $"api/football/competitions/{selectedCompetitionId}/matches");
 
-            if (result.TryGetProperty("matches", out var matches))
+            if (result.TryGetProperty("matches", out var matches)
+                && matches.ValueKind == JsonValueKind.Array
+                && matches.GetArrayLength() > 0)
             {
                 matchesList = matches;
             }
             else
             {
-                matchError = "No matches found.";
+                matchError = "No matches found for this competition.";
             }
         }
-        catch (Exception)
+        catch (HttpRequestException)
         {
-            matchError = "Unable to load matches.";
+            matchError = "Unable to load matches. Please try again.";
+        }
+        catch (JsonException)
+        {
+            matchError = "The server returned an invalid matches response.";
         }
         finally
         {
