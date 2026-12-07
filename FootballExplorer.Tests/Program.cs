@@ -1,4 +1,5 @@
-﻿using Microsoft.Playwright;
+﻿
+using Microsoft.Playwright;
 
 using var playwright = await Playwright.CreateAsync();
 
@@ -29,22 +30,12 @@ Console.WriteLine("\nTesting Dashboard...");
 
 await page.GotoAsync("http://localhost:5267");
 
-await page.WaitForTimeoutAsync(3000);
-
-var dashboardError = await page.Locator("#blazor-error-ui").IsVisibleAsync();
-
-var dashboardHeading = await page.Locator("h1").First.InnerTextAsync();
-
-Console.WriteLine("Dashboard heading: " + dashboardHeading);
-
-if (!dashboardError && dashboardHeading.Contains("Football Explorer"))
+await page.GetByRole(AriaRole.Heading, new PageGetByRoleOptions
 {
-    Console.WriteLine("PASSED: Dashboard loaded successfully.");
-}
-else
-{
-    Console.WriteLine("FAILED: Dashboard encountered an error.");
-}
+    Name = "Football Explorer"
+}).WaitForAsync();
+
+Console.WriteLine("PASSED: Dashboard loaded successfully.");
 
 // TEST 2: Teams
 Console.WriteLine("\nTesting Teams page...");
@@ -56,21 +47,43 @@ await page.GetByRole(AriaRole.Heading, new PageGetByRoleOptions
     Name = "Football Teams"
 }).WaitForAsync();
 
-await page.WaitForTimeoutAsync(3000);
+await page.WaitForFunctionAsync(
+    "() => document.querySelectorAll('select option').length > 1");
 
-var teamsError = await page.Locator("#blazor-error-ui").IsVisibleAsync();
+var teamsDropdown = page.Locator("select");
 
-var competitionDropdown = page.Locator("select");
+var teamsCompetitionId = await teamsDropdown
+    .Locator("option")
+    .Nth(1)
+    .GetAttributeAsync("value");
 
-var optionCount = await competitionDropdown.Locator("option").CountAsync();
-
-if (!teamsError && optionCount > 1)
+if (!string.IsNullOrEmpty(teamsCompetitionId))
 {
-    Console.WriteLine("PASSED: Teams page loaded and competitions are available.");
+    await teamsDropdown.SelectOptionAsync(teamsCompetitionId);
+
+    await page.GetByRole(AriaRole.Button, new PageGetByRoleOptions
+    {
+        Name = "View Teams"
+    }).ClickAsync();
+
+    try
+    {
+        await page.Locator(".team-item").First.WaitForAsync(
+            new LocatorWaitForOptions { Timeout = 15000 });
+
+        var teamCount = await page.Locator(".team-item").CountAsync();
+
+        Console.WriteLine("PASSED: Teams loaded successfully.");
+        Console.WriteLine("Teams displayed: " + teamCount);
+    }
+    catch (TimeoutException)
+    {
+        Console.WriteLine("FAILED: No teams appeared.");
+    }
 }
 else
 {
-    Console.WriteLine("FAILED: Teams page did not load correctly.");
+    Console.WriteLine("FAILED: No competition available.");
 }
 
 // TEST 3: Fixtures
@@ -78,17 +91,89 @@ Console.WriteLine("\nTesting Fixtures page...");
 
 await page.GotoAsync("http://localhost:5267/fixtures");
 
-await page.WaitForTimeoutAsync(3000);
-
-var fixturesError = await page.Locator("#blazor-error-ui").IsVisibleAsync();
-
-if (!fixturesError && await page.Locator("select").CountAsync() > 0)
+await page.GetByRole(AriaRole.Heading, new PageGetByRoleOptions
 {
-    Console.WriteLine("PASSED: Fixtures page loaded successfully.");
+    Name = "Fixtures & Results"
+}).WaitForAsync();
+
+await page.WaitForFunctionAsync(
+    "() => document.querySelectorAll('select option').length > 1");
+
+var fixturesDropdown = page.Locator("select");
+
+var fixturesCompetitionId = await fixturesDropdown
+    .Locator("option")
+    .Nth(1)
+    .GetAttributeAsync("value");
+
+if (!string.IsNullOrEmpty(fixturesCompetitionId))
+{
+    await fixturesDropdown.SelectOptionAsync(fixturesCompetitionId);
+
+    await page.GetByRole(AriaRole.Button, new PageGetByRoleOptions
+    {
+        Name = "View Matches"
+    }).ClickAsync();
+
+    try
+    {
+        await page.Locator(".match-item").First.WaitForAsync(
+            new LocatorWaitForOptions { Timeout = 15000 });
+
+        var allMatches = page.Locator(".match-item");
+        var allCount = await allMatches.CountAsync();
+
+        Console.WriteLine("PASSED: Matches loaded successfully.");
+        Console.WriteLine("Matches displayed: " + allCount);
+
+        // Upcoming filter
+        await page.GetByRole(AriaRole.Button, new PageGetByRoleOptions
+        {
+            Name = "Upcoming"
+        }).ClickAsync();
+
+        var upcomingCount = await allMatches.CountAsync();
+
+        Console.WriteLine("PASSED: Upcoming filter clicked.");
+        Console.WriteLine("Upcoming matches displayed: " + upcomingCount);
+
+        // Finished filter
+        await page.GetByRole(AriaRole.Button, new PageGetByRoleOptions
+        {
+            Name = "Finished"
+        }).ClickAsync();
+
+        var finishedCount = await allMatches.CountAsync();
+
+        Console.WriteLine("PASSED: Finished filter clicked.");
+        Console.WriteLine("Finished matches displayed: " + finishedCount);
+
+        // All filter
+        await page.GetByRole(AriaRole.Button, new PageGetByRoleOptions
+        {
+            Name = "All",
+            Exact = true
+        }).ClickAsync();
+
+        var restoredCount = await allMatches.CountAsync();
+
+        if (restoredCount == allCount)
+        {
+            Console.WriteLine("PASSED: All filter restored the matches.");
+        }
+        else
+        {
+            Console.WriteLine("FAILED: All filter did not restore matches.");
+        }
+    }
+    catch (TimeoutException)
+    {
+        Console.WriteLine("FAILED: No matches appeared.");
+    }
 }
 else
 {
-    Console.WriteLine("FAILED: Fixtures page did not load correctly.");
+    Console.WriteLine("FAILED: No competition available.");
 }
 
 // TEST 4: Standings
@@ -96,17 +181,68 @@ Console.WriteLine("\nTesting Standings page...");
 
 await page.GotoAsync("http://localhost:5267/standings");
 
-await page.WaitForTimeoutAsync(3000);
-
-var standingsError = await page.Locator("#blazor-error-ui").IsVisibleAsync();
-
-if (!standingsError && await page.Locator("select").CountAsync() > 0)
+await page.GetByRole(AriaRole.Heading, new PageGetByRoleOptions
 {
-    Console.WriteLine("PASSED: Standings page loaded successfully.");
+    Name = "League Standings"
+}).WaitForAsync();
+
+await page.WaitForFunctionAsync(
+    "() => document.querySelectorAll('select option').length > 1");
+
+var standingsDropdown = page.Locator("select");
+
+var standingsCompetitionId = await standingsDropdown
+    .Locator("option")
+    .Nth(1)
+    .GetAttributeAsync("value");
+
+if (!string.IsNullOrEmpty(standingsCompetitionId))
+{
+    await standingsDropdown.SelectOptionAsync(standingsCompetitionId);
+
+    await page.GetByRole(AriaRole.Button, new PageGetByRoleOptions
+    {
+        Name = "View Standings"
+    }).ClickAsync();
+
+    try
+    {
+        // Wait for league table rows
+        await page.Locator("tbody tr").First.WaitForAsync(
+            new LocatorWaitForOptions { Timeout = 15000 });
+
+        var tableRows = page.Locator("tbody tr");
+
+        var rowCount = await tableRows.CountAsync();
+
+        var firstTeam = await tableRows.First.InnerTextAsync();
+
+        Console.WriteLine("PASSED: League standings loaded successfully.");
+        Console.WriteLine("Teams in table: " + rowCount);
+        Console.WriteLine("First row: " + firstTeam);
+
+        // Check table headings
+        var positionHeading = await page.Locator("thead th")
+            .First.InnerTextAsync();
+
+        if (positionHeading == "Pos" && rowCount > 0)
+        {
+            Console.WriteLine("PASSED: League table contains positions and teams.");
+        }
+        else
+        {
+            Console.WriteLine("FAILED: League table is missing expected information.");
+        }
+    }
+    catch (TimeoutException)
+    {
+        Console.WriteLine("FAILED: No league table appeared.");
+        Console.WriteLine(await page.Locator("body").InnerTextAsync());
+    }
 }
 else
 {
-    Console.WriteLine("FAILED: Standings page did not load correctly.");
+    Console.WriteLine("FAILED: No competition available.");
 }
 
 Console.WriteLine("\nAll tests completed.");
