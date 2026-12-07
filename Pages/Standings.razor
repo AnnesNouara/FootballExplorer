@@ -16,7 +16,7 @@
 }
 else if (!string.IsNullOrEmpty(errorMessage))
 {
-    <p>@errorMessage</p>
+    <p class="text-danger">@errorMessage</p>
 }
 else
 {
@@ -45,7 +45,7 @@ else
 
 @if (!string.IsNullOrEmpty(standingsError))
 {
-    <p>@standingsError</p>
+    <p class="text-danger">@standingsError</p>
 }
 
 @if (standingsList.ValueKind == JsonValueKind.Array)
@@ -111,7 +111,9 @@ else
             var result = await Http.GetFromJsonAsync<JsonElement>(
                 "api/football/competitions");
 
-            if (result.TryGetProperty("competitions", out var competitions))
+            if (result.TryGetProperty("competitions", out var competitions)
+                && competitions.ValueKind == JsonValueKind.Array
+                && competitions.GetArrayLength() > 0)
             {
                 competitionList = competitions;
             }
@@ -120,9 +122,13 @@ else
                 errorMessage = "No competitions found.";
             }
         }
-        catch (Exception)
+        catch (HttpRequestException)
         {
-            errorMessage = "Unable to load competitions.";
+            errorMessage = "Unable to connect to the server. Please try again.";
+        }
+        catch (JsonException)
+        {
+            errorMessage = "The server returned an invalid response.";
         }
         finally
         {
@@ -132,6 +138,12 @@ else
 
     private async Task LoadStandings()
     {
+        if (string.IsNullOrEmpty(selectedCompetitionId))
+        {
+            standingsError = "Please select a competition first.";
+            return;
+        }
+
         standingsList = default;
         standingsError = "";
         isLoadingStandings = true;
@@ -142,18 +154,26 @@ else
                 $"api/football/competitions/{selectedCompetitionId}/standings");
 
             if (result.TryGetProperty("standings", out var standings)
-                && standings.GetArrayLength() > 0)
+                && standings.ValueKind == JsonValueKind.Array
+                && standings.GetArrayLength() > 0
+                && standings[0].TryGetProperty("table", out var table)
+                && table.ValueKind == JsonValueKind.Array
+                && table.GetArrayLength() > 0)
             {
-                standingsList = standings[0].GetProperty("table");
+                standingsList = table;
             }
             else
             {
                 standingsError = "No standings found for this competition.";
             }
         }
-        catch (Exception)
+        catch (HttpRequestException)
         {
-            standingsError = "Unable to load standings.";
+            standingsError = "Unable to load standings. Please try again.";
+        }
+        catch (JsonException)
+        {
+            standingsError = "The server returned an invalid standings response.";
         }
         finally
         {
